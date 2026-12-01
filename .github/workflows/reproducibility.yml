@@ -16,3 +16,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python tests/test_reproducibility.py
+      - run: python tests/test_audit.py
