@@ -15,3 +15,21 @@ Two nearly interchangeable synthetic study proxies can yield similar prediction 
 The result illustrates the dependence of importance on model specification. Permutation importance under correlation is not causal evidence. This is a restricted illustration, not an estimate of a complete Rashomon set. See [Fisher, Rudin & Dominici (2019)](https://www.jmlr.org/papers/v20/18-760.html).
 
 Run: `pip install -r requirements.txt`, then `python run.py`. The CSV includes numerical results; all data are simulated.
+
+## Extended study · individual and joint attribution
+
+The pilot compares different model specifications. The extended experiment holds the model family fixed and varies the correlation between two measurements of an underlying fictional study variable. It uses 40 simulated replicates at each of three measurement-noise settings, independent held-out observations, and ten permutations per estimate. Joint permutation moves the two proxy columns together, preserving their pairing.
+
+| Mean correlation | Mean RMSE | Proxy A | Proxy B | Joint |
+|---:|---:|---:|---:|---:|
+| 0.9774 | 1.0538 | 4.6177 | 4.3699 | 17.5263 |
+| 0.7962 | 1.4185 | 4.4556 | 4.3521 | 15.7543 |
+| 0.4935 | 1.9985 | 4.0105 | 3.9332 | 11.8317 |
+
+Importance is the increase in held-out MSE. The joint quantity is not the sum of individual quantities.
+
+![Extended study](study_results/study.svg)
+
+The analysis is descriptive and does not identify causal effects. Individual permutations may break dependencies in the synthetic features; jointly permuting the pair asks a different question, not a correction or ground truth. Results across noise settings share random seeds and are not independent between settings.
+
+Run `python study.py`. Full replicate-level outputs are in `study_results/`.
