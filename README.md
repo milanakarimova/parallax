@@ -33,3 +33,10 @@ Importance is the increase in held-out MSE. The joint quantity is not the sum of
 The analysis is descriptive and does not identify causal effects. Individual permutations may break dependencies in the synthetic features; jointly permuting the pair asks a different question, not a correction or ground truth. Results across noise settings share random seeds and are not independent between settings.
 
 Run `python study.py`. Full replicate-level outputs are in `study_results/`.
+
+
+## Reproducibility and verification
+
+Run `python study.py` for the extended study and `python tests/test_reproducibility.py` for the regression checks. The tests regenerate both experiments in an isolated temporary directory and compare every committed numerical CSV against the new output (relative tolerance 1e-7, absolute tolerance 1e-9); they also check the expected replicate count and generated figures. Both checks passed locally with Python 3.12.14 and the pinned dependencies. CI repeats these checks in GitHub Actions.
+
+The experiments are educational simulations; no claims of novel algorithms, publication, or real-world validity are made. Code and analysis were prepared with AI assistance and should be independently reviewed before academic use.
