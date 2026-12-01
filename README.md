@@ -1,51 +1,59 @@
 # parallax
 
-*explainable machine learning · correlated measurements*
+*explainable machine learning · correlated measurements · attribution nonadditivity*
 
-Two nearly interchangeable synthetic study proxies can yield similar prediction errors while assigning importance to different variables. I compare three ridge fits on a fixed test sample and report permutation importance as a descriptive increase in MSE.
+## Abstract
 
-| Model | Test RMSE |
+What does a joint feature-attribution estimate tell us that individual estimates do not? This project contrasts individual and grouped permutation importance on synthetic proxy measurements and real wine quality data, then audits nonadditivity on matched test splits.
+
+## Research positioning and contribution
+
+Fisher, Rudin & Dominici (2019) distinguish a single model's variable reliance from reliance across a class of well-performing models; Au et al. (2022) already introduce grouped importance. Thus grouped permutation itself is not new. The specific contribution here is a transparent paired comparison of the signed contrast between joint and summed individual estimates, and its reversal between a simple synthetic proxy system and a real measurement pair. The finding is limited to the studied model, features and datasets.
+
+## Methodology
+
+The synthetic study varies three proxy-noise settings (40 seeds per setting). The empirical study uses the UCI red wine subset, 1,359 records after retaining first occurrences of identical feature vectors. Thirty holdouts fit a standardized ridge model on training data. Individual and paired-column permutations are evaluated on held-out data. The audit computes joint minus both individual increases on the same split; it does not treat repeated splits as independent observations.
+
+## Results
+
+| Setting | Mean joint minus sum of individual MSE increases |
 |---|---:|
-| Proxy A | 1.1203 |
-| Proxy B | 1.0227 |
-| Both proxies | 0.9967 |
+| Synthetic proxy noise SD 0.15 | 8.5387 |
+| Synthetic proxy noise SD 0.50 | 6.9465 |
+| Synthetic proxy noise SD 1.00 | 3.8880 |
+| Real Wine Quality | −0.007763 |
 
-![Pilot results](results/summary.svg)
+The real contrast was negative in all 30 observed holdouts. Raw values are not directly comparable across datasets with different outcome scales. The sign reversal is descriptive and does not establish a universal relationship.
 
-The result illustrates the dependence of importance on model specification. Permutation importance under correlation is not causal evidence. This is a restricted illustration, not an estimate of a complete Rashomon set. See [Fisher, Rudin & Dominici (2019)](https://www.jmlr.org/papers/v20/18-760.html).
+![Paired audit](audit_results/audit.svg)
 
-Run: `pip install -r requirements.txt`, then `python run.py`. The CSV includes numerical results; all data are simulated.
+## Reproduce
 
-## Extended study · individual and joint attribution
+```sh
+python -m pip install -r requirements.txt
+python run.py
+python study.py
+python empirical.py
+python audit.py
+python tests/test_reproducibility.py
+python tests/test_empirical.py
+python tests/test_audit.py
+```
 
-The pilot compares different model specifications. The extended experiment holds the model family fixed and varies the correlation between two measurements of an underlying fictional study variable. It uses 40 simulated replicates at each of three measurement-noise settings, independent held-out observations, and ten permutations per estimate. Joint permutation moves the two proxy columns together, preserving their pairing.
+External data may be provided as a verified local CSV using the empirical script argument and DATA_FILE environment variable for tests. See [full experiment documentation](docs/EXPERIMENTS.md) for dataset provenance, all prior result tables, and source limitations. 
 
-| Mean correlation | Mean RMSE | Proxy A | Proxy B | Joint |
-|---:|---:|---:|---:|---:|
-| 0.9774 | 1.0538 | 4.6177 | 4.3699 | 17.5263 |
-| 0.7962 | 1.4185 | 4.4556 | 4.3521 | 15.7543 |
-| 0.4935 | 1.9985 | 4.0105 | 3.9332 | 11.8317 |
+The paired-audit test passed locally. Prior Python empirical and reproduction checks also passed locally; GitHub workflow results are a separate verification step.
 
-Importance is the increase in held-out MSE. The joint quantity is not the sum of individual quantities.
+## Limitations and responsible interpretation
 
-![Extended study](study_results/study.svg)
+Joint permutation changes a different intervention on model inputs than individual permutation. Correlations and scale affect estimates; no causal interpretation follows. The wine pair was not selected through preregistration. One real dataset and one model family do not establish generality; the contrast is not a new attribution algorithm.
 
-The analysis is descriptive and does not identify causal effects. Individual permutations may break dependencies in the synthetic features; jointly permuting the pair asks a different question, not a correction or ground truth. Results across noise settings share random seeds and are not independent between settings.
+## Related literature and datasets
 
-Run `python study.py`. Full replicate-level outputs are in `study_results/`.
+- [Fisher, Rudin & Dominici (2019), JMLR](https://www.jmlr.org/papers/v20/18-760.html)
+- [Au et al. (2022), Grouped feature importance and combined features effect plot](https://doi.org/10.1007/s10618-022-00840-5)
+- [Cortez et al. (2009), UCI Wine Quality](https://doi.org/10.24432/C56S3T)
 
+## Research status
 
-## Reproducibility and verification
-
-Run `python study.py` for the extended study and `python tests/test_reproducibility.py` for the regression checks. The tests regenerate both experiments in an isolated temporary directory and compare every committed numerical CSV against the new output (relative tolerance 1e-7, absolute tolerance 1e-9); they also check the expected replicate count and generated figures. Both checks passed locally with Python 3.12.14 and the pinned dependencies. CI repeats these checks in GitHub Actions.
-
-The experiments are educational simulations; no claims of novel algorithms, publication, or real-world validity are made. Code and analysis were prepared with AI assistance and should be independently reviewed before academic use.
-
-
-## Empirical study · real data
-
-[Wine Quality, UCI](https://doi.org/10.24432/C56S3T), red subset (1,599 rows; 1,359 after retaining first instances of identical feature vectors). Across 30 holdouts, mean increases in held-out MSE are 0.00204 (free sulfur dioxide), 0.01534 (total), and 0.00962 (joint permutation). Contrary to the simulated proxy example, joint increase is smaller than total alone. Permutation importance is model-dependent and nonadditive; results do not identify causal effects. Duplicate handling changes the analyzed sample.
-
-![Empirical study](empirical_results/empirical.svg)
-
-Reproduce with `python empirical.py` and `python tests/test_empirical.py`. The script retrieves the documented public mirror and verifies its normalized SHA-256 fingerprint; alternatively, pass the matching CSV path as the first argument and set DATA_FILE to that path when running the tests. Raw records are not included in this repository. Both empirical tests passed locally; for external datasets the verified local file was supplied. This is a literature-informed empirical project, not a claim of a previously unpublished method.
+This is an undergraduate exploratory research portfolio, not a peer-reviewed paper. Code and analysis were prepared with AI assistance and should be independently reviewed. The contributions are specific empirical comparisons and audit artifacts, not claims that a method or finding is globally unprecedented.
