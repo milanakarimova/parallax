@@ -40,3 +40,12 @@ Run `python study.py`. Full replicate-level outputs are in `study_results/`.
 Run `python study.py` for the extended study and `python tests/test_reproducibility.py` for the regression checks. The tests regenerate both experiments in an isolated temporary directory and compare every committed numerical CSV against the new output (relative tolerance 1e-7, absolute tolerance 1e-9); they also check the expected replicate count and generated figures. Both checks passed locally with Python 3.12.14 and the pinned dependencies. CI repeats these checks in GitHub Actions.
 
 The experiments are educational simulations; no claims of novel algorithms, publication, or real-world validity are made. Code and analysis were prepared with AI assistance and should be independently reviewed before academic use.
+
+
+## Empirical study · real data
+
+[Wine Quality, UCI](https://doi.org/10.24432/C56S3T), red subset (1,599 rows; 1,359 after retaining first instances of identical feature vectors). Across 30 holdouts, mean increases in held-out MSE are 0.00204 (free sulfur dioxide), 0.01534 (total), and 0.00962 (joint permutation). Contrary to the simulated proxy example, joint increase is smaller than total alone. Permutation importance is model-dependent and nonadditive; results do not identify causal effects. Duplicate handling changes the analyzed sample.
+
+![Empirical study](empirical_results/empirical.svg)
+
+Reproduce with `python empirical.py` and `python tests/test_empirical.py`. The script retrieves the documented public mirror and verifies its normalized SHA-256 fingerprint; alternatively, pass the matching CSV path as the first argument and set DATA_FILE to that path when running the tests. Raw records are not included in this repository. Both empirical tests passed locally; for external datasets the verified local file was supplied. This is a literature-informed empirical project, not a claim of a previously unpublished method.
